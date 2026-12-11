@@ -15,7 +15,7 @@ were replaced. No Pi image has been built and no robot hardware has been tested.
 
 | Upstream information | Buduck use |
 |---|---|
-| Detailed BOM now lists 11 ET2216 bearings, agreeing with the README | Correct the old count of 1; retain 3 smaller bearings for a 14-bearing purchase baseline, with retained-chassis placement still to verify |
+| [Makerobots V1](https://www.makerobots.cn/tutorial/openmicroduck/v1.0/bring-up/bom) and [V2](https://www.makerobots.cn/tutorial/openmicroduck/v2.0/bring-up/bom) distinguish bearing quantities by chassis | Keep 3 × 6700K and 1 × ET2216 for the [original print project](https://github.com/JoyandAI/OpenMicroDuck/blob/d496f88c05d03e1748bc3602dda638e4d03b4673/docs/bom.md). V2 increases the ET2216 count to 11 |
 | Insulation between controller, camera and HAT | Add insulation and mechanical clearance checks for our actual Pi layout |
 | Fan, heatsink and more specific audio dimensions | Record as optional/reference items, with V2 and HAT dependencies visible |
 | `imu_to_servo` 0.4.0 protocol | Add [English integration notes](imu-to-servo.md), including identity checks, Feetech-only frames, freshness and timing |

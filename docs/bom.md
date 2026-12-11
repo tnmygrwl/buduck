@@ -65,12 +65,14 @@ printed part and servo horn. The newer V2 counts belong to different geometry.
 | M2 self-tapping screws | M2 × 8 mm, Phillips, flat tip | 46 | Existing chassis count |
 | M2.5 self-tapping screws | M2.5 × 6 mm, Phillips, flat tip | 11 | Head structure; not M2.5 × 8 mm |
 | M2 low-profile self-tapping screws | Servo-supplied type | 4 | Verify these are present in the kit |
-| 6700K bearings | 10 × 15 × 3 mm | 3 | Match dimensions and bearing seats |
-| ET2216 bearings | 16 × 22 × 4 mm | 11 | Current upstream detailed BOM now agrees with its README; old detailed count of 1 was inconsistent. Check placement on our retained chassis |
+| 6700K bearings | 10 × 15 × 3 mm | 3 | One per ankle and one for the jaw |
+| ET2216 bearings | 16 × 22 × 4 mm | 1 | For the retained V1-era chassis. The V2 chassis takes 11 |
 
-The purchase baseline is **14 bearings total: 3 small + 11 large**, not 14 large
-bearings. Original Pollen geometry and roller hardware are separate variants.
-This is a source-based quantity correction, not a physical assembly verification.
+Plan for **four bearings total**. Dimensions here are bore × outside diameter × width.
+Makerobots lists the outside diameter first. Its [V1 parts list](https://www.makerobots.cn/tutorial/openmicroduck/v1.0/bring-up/bom)
+agrees with the [BOM shipped with our print project](https://github.com/JoyandAI/OpenMicroDuck/blob/d496f88c05d03e1748bc3602dda638e4d03b4673/docs/bom.md).
+Use the [V1 assembly guide](https://www.makerobots.cn/tutorial/openmicroduck/v1.0/bring-up/assembly)
+for mechanical placement and check the seats on the prints before fitting the bearings.
 
 ### Printed parts
 
@@ -152,7 +154,7 @@ sources and why the V2 CAD and models were not substituted.
 
 | Item | Evidence / difference | Decision |
 |---|---|---|
-| ET2216 quantity | Old detailed BOM: 1; current detailed BOM and README: 11 | Use 11 as the purchase baseline; verify retained-chassis placement |
+| ET2216 quantity | The [V2 parts list](https://www.makerobots.cn/tutorial/openmicroduck/v2.0/bring-up/bom) distinguishes 1 for V1 from 11 for V2 | Use 1 for this print project |
 | Fasteners | Old: M2×5/6/8 = 56/14/46; V2: M2×5/8 = 81/49 | Retain old counts with old prints; do not mix versions |
 | Servo adapter | README 7.5 V / 6 A; detailed BOM 7.5 V / 3 A | ≥3 A for single-servo setup; establish full robot current budget separately |
 | Camera | README IMX219 8 MP; detailed guide still says 5 MP | Buy by exact module compatibility, not the conflicting resolution description |
