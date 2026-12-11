@@ -1,7 +1,8 @@
 # Buduck build documentation
 
 Buduck uses the OpenMicroDuck hardware and software as a learning project.
-The current build uses **15 Feetech HD-1910-C001 servos** and a **URT-2** bench adapter.
+The current build uses **one Pi Zero 2 W (512 MB)**, **15 Feetech HD-1910-C001
+servos**, a **URT-2** USB adapter, and the existing **v0.1 / V1-era prints**.
 
 | Topic | What to read |
 |---|---|
@@ -10,6 +11,8 @@ The current build uses **15 Feetech HD-1910-C001 servos** and a **URT-2** bench 
 | Understand the software and wiring | [Architecture](architecture.md) |
 | Choose and configure the onboard computer | [Main controller](main_controller.md) |
 | Check servo specifications, pin order, and IDs | [Servos](servo.md) |
+| Integrate the optional bus IMU | [Feetech imu_to_servo 0.4.0](imu-to-servo.md) |
+| Understand selected upstream updates | [Upstream update record](upstream-updates.md) |
 | Try the policies without hardware | [Motion Lab](../motion-lab/README.md) |
 | Inspect the released HD-1910 models | [Policies](../policies/README.md) |
 | Find upstream projects and technical sources | [References](reference.md) |
@@ -18,9 +21,12 @@ The current build uses **15 Feetech HD-1910-C001 servos** and a **URT-2** bench 
 
 1. Inventory the servos, cables, and URT-2. Confirm cable pin order and power requirements.
 2. Configure one unmounted servo at a time, assign its joint ID, and verify feedback.
-3. Test-print a servo mount, check the fit, then print the selected chassis parts.
+3. Check the already printed parts against the inventory and actual servo fit; finish plates 1 and 4 from the existing local print project.
 4. Assemble and verify home positions, joint directions, and IMU orientation.
-5. Bring up supported standing before walking.
+5. Validate the complete Pi control loop against the [512 MB / 20 ms criteria](main_controller.md#pi-build-acceptance-checks), then bring up supported standing before walking.
+
+These are test/assembly stages; parts can be purchased together. Exact IMU and
+battery/power selections still need to be completed in the [BOM](bom.md).
 
 The prearranged print project is [`cad/openmicroduck.3mf`](../cad/openmicroduck.3mf);
 the individual parts are in [`cad/parts/`](../cad/parts/).
@@ -34,9 +40,9 @@ The mouth is the fifteenth servo and is controlled outside the locomotion policy
 Training uses MuJoCo / PPO offboard; onboard locomotion uses CPU ONNX Runtime.
 Camera and ToF data feed higher-level behavior rather than the standard walking policy.
 
-The documented controller is a **Radxa ZERO 3W**. The detailed BOM uses 2 GB RAM,
-microSD, and fitted headers. Other controller options, including Pi Zero 2 W,
-require compatibility work; see the [controller guide](main_controller.md).
+The selected controller is a **Pi Zero 2 W**, with compatibility and performance
+work still required. The inherited diagram below describes the **Radxa/HAT
+reference**, not verified Pi wiring; see the [controller guide](main_controller.md).
 
 ![Planned OpenMicroDuck hardware](diagrams/hw-openmicroduck.svg)
 
@@ -49,13 +55,15 @@ require compatibility work; see the [controller guide](main_controller.md).
 | Neck / head / mouth | 30 → neck_pitch; 31 → head_pitch; 32 → head_yaw; 33 → head_roll; 34 → mouth |
 | Body IMU | 200 |
 
-The HAT connects to mouth ID 34 and to the head chain
+In the upstream HAT arrangement, the HAT connects to mouth ID 34 and to the head chain
 33 → 32 → 31 → 30. The neck connection branches to the left leg, right leg,
 and body IMU. All share a half-duplex TTL bus; the target baud rate is **1 Mbps**.
 
 ![Servo wiring](assets/servos_connection.png)
 
 **HD-1910 pin order differs from Dynamixel.** See [servo.md](servo.md) before wiring.
+For Pi bring-up, the external URT-2 is the bus entry point. The body bus IMU's
+firmware and frame format must match the host driver; see [IMU notes](imu-to-servo.md).
 
 ## Reading the inherited engineering notes
 

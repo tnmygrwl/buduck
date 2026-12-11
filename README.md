@@ -27,50 +27,49 @@ Base-model weights are released in the [policies](policies/) directory. The six 
 | Roll | `OpenMD_roulade.onnx` | One forward roll. Duration 1 s. |
 | Sit / stand | `OpenMD_sitstand.onnx` | Sit down and stand up; action scale is fixed at 1.0 in robotd 0.13.3. |
 
-### Pre-deployment image
+### Pi build target
 
-A system image for the Radxa Zero 3W, with the microduck runtime already installed, so you can skip setting up the environment.
+Buduck now targets **one Raspberry Pi Zero 2 W with 512 MB RAM**, using the
+existing HD-1910 servos, URT-2 USB adapter, and v0.1 / V1-era printed chassis.
+Two Pis are already owned; the second is a spare. Making the control loop work
+within 512 MB is part of this learning project, not a performance claim.
 
-Upstream image: [Radxa ZERO 3W runtime image](https://pan.baidu.com/s/15vAhpStkQ0C7q6i9n2H0tQ?pwd=7yzd). This upstream-hosted download may require an account; manual setup is covered in [the controller guide](docs/main_controller.md).
+We will flash a Pi-compatible OS and adapt the runtime. Upstream's prebuilt
+**Radxa images cannot boot this Pi**. No ready-to-flash Buduck Pi image or
+hardware-qualified Pi runtime is provided yet. See the
+[controller plan and acceptance checks](docs/main_controller.md#pi-build-acceptance-checks).
 
 ## BOM
 
-Specs, quantities, version differences, and the structural-parts list are in **[docs/bom.md](docs/bom.md)**.
+The authoritative parts list is **[docs/bom.md](docs/bom.md)**. It records owned
+hardware, remaining purchases, fastener quantities, battery integration, and
+optional accessories. Parts can be bought together; testing still proceeds from
+one servo to the assembled robot.
 
-| Part | Model | Spec | Qty | Upstream reference price (CNY) and link |
-| --- | --- | --- | --- | --- |
-| Servo | **Feetech HD-1910-C001** | Constant-force coreless servo, 4–8.4 V, stall torque 12 kg·cm | 15 | [118](https://item.taobao.com/item.htm?id=1014620157895&mi_id=0000xBjtqiNSYJUq7QGMPpbYwmNEROqnEVZwYJWi5M4hP3Q&skuId=6133422044091&spm=a21n57.shop_search.0.0.18263d65wuqx4I) |
-| Main board | **Radxa ZERO 3W** | RK3566, 2 GB RAM, Wi-Fi, no eMMC, pin-header version | 1 | [309](https://item.taobao.com/item.htm?id=763812025816&mi_id=0000uT5x0cTXxWeiB08JXVyTWI8UsD7hlB5D9f1engmhabY&spm=tbpc.boughtlist.suborder_itemtitle.1.2b562e8dNOWpmj&skuId=6066053424678) |
-| SD card | MicroSD / TF | 64 GB, A1 or better | 1 | 60–100 |
-| Zero Robot HAT | | AMP2.0 3P compatible, for Feetech HD-1910. Speaker and microphone connectors changed to XH-1.25 | 1 | [228](https://item.taobao.com/item.htm?abbucket=0&id=1090876838510&mi_id=0000ZS5hbUuCFijZNBh6Wm1foqfNFOfbMtdJPq5ofUGb8g8&ns=1&skuId=6311561534333&spm=a21xtw.29978516.product_shelf.11.7a1573ecGsriLO&xxc=taobaoSearch) |
-| IMU-to-servo board | | LSM6DSV16X, AMP2.0-3P, power pass-through included | 1 | [158](https://item.taobao.com/item.htm?abbucket=0&id=1090873750118&mi_id=0000GbQT_tQe9YyNB1BGCyB_worUMn9XTHC7XOhnoTa6T74&ns=1&skuId=6311743311265&spm=a21xtw.29978516.product_shelf.12.7a1573ecGsriLO&xxc=taobaoSearch) |
-| Camera | IMX219 with FPC cable | 8 MP | 1 | |
-| Structure | PLA [+ TPU] FDM 3D print | Use TPU for the foot pads, or add a silicone pad under the sole, if you can | 1 | - |
-| Bearing | 6700K | 10 × 15 × 3 | 3 | [2](https://item.taobao.com/item.htm?id=1084278550250&mi_id=0000IFo09JQwrF2qO5b7uhalH5jN7IxahG44rLmmvDEeCC8&skuId=6303412790720&spm=a21xtw.29978518.0.0&xxc=shop) |
-| Bearing | ET2216 | 16 × 22 × 4 | 11 * | [3.5](https://item.taobao.com/item.htm?id=1084278550250&mi_id=0000IFo09JQwrF2qO5b7uhalH5jN7IxahG44rLmmvDEeCC8&skuId=6303412790721&spm=a21xtw.29978518.0.0&xxc=shop) |
-| Fasteners | Screws | M2 self-tapping | as needed | |
-| Microphones | | | 2 | |
-| Speaker | 3525 cavity speaker | | 1 | |
-| Battery | 7.4 V 3500 mAh 2S Li-ion pack | 18650, 2 in series, 2C, XH2.54 2P male | 1 | [48.9](https://item.taobao.com/item.htm?id=585852453584&mi_id=0000zeSmMUkUHskP6x88HRHh6m6PNRO0ZnSVYlrEaGHAW4g&spm=tbpc.boughtlist.suborder_itemtitle.1.34c22e8dbHwgTb) |
+- **Reuse:** 15 HD-1910 servos, supplied cables and URT-2, one owned Pi Zero 2 W,
+  and the existing printed parts. Plates 1 and 4 remain to print.
+- **Setup:** microSD, Pi micro-USB power, micro-USB OTG adapter and USB data cable,
+  an ordinary regulated 7.5 V servo adapter, a multimeter, bearings and screws.
+- **Before balance control:** select and integrate one body IMU.
+- **Untethered operation:** matching 2S battery and charger, 5 V Pi regulator,
+  power protection/harness, and a bus-interface arrangement that fits.
+- **Optional:** camera, audio, ToF, display cable and adjustable bench supply.
+  A Radxa board and its HAT are not required purchases.
 
-\* The ET2216 count of 11 is the joints that actually carry load and reduce friction. Another 10 joints have a bearing seat that does not support rotation or reduce friction. If you print the original Pollen parts and want the structure to match the original MicroDuck simulation, buy the full set of 14 bearings.
+The boards have similar footprints, but Pi mounting and connector clearance still
+need a fit check. The controller change does not require replacing the leg or
+body geometry. See [printing notes](docs/structure.md).
 
-### Development extras
-
-These are for bench debugging. They are not required on every robot.
-
-| Part | Model | Spec | Qty | Reference price and link |
-| --- | --- | --- | --- | --- |
-| Servo driver | Waveshare serial-bus servo driver | Type-C | 1 | |
-| Servo power adapter | 7.5 V servo adapter | 7.5 V 6 A, DC 5.5×2.1 plug | 1 | - |
-| Main-board power adapter | USB-PD adapter | A Type-C PD adapter is enough; confirm 5 V at 2 A or more | 1 | - |
-| Data cable | USB Type-C to Type-A, or Type-C to Type-C | 0.5–1.5 m | 1 | |
-| Micro-HDMI cable | Micro-HDMI to HDMI | ~1.5 m | 1 | |
-| Card reader | MicroSD reader | USB 2.0 is enough; skip this if the laptop already has one | 1 | |
+Useful upstream BOM corrections and IMU documentation were incorporated from
+[`b88bdd57`](https://github.com/JoyandAI/OpenMicroDuck/commit/b88bdd57cca4826153606ff5c8fd36d08d3ab9fc).
+The [update notes](docs/upstream-updates.md) explain the selections; newer V2 CAD,
+metal parts, images and policies are a separate hardware revision.
 
 ## Architecture
 
 The software follows the same loop as MicroDuck: offline PPO produces an ONNX, the board runs it at **50 Hz**, and the contract is **61-D observation → 14-D action**. The hardware uses alternative components documented by OpenMicroDuck. Changing the servo means retraining; the official ONNX is not a drop-in gait.
+
+The diagram below is the inherited Radxa/HAT reference, not the selected Pi wiring.
 
 ![OpenMicroDuck hardware modules (planned)](docs/diagrams/hw-openmicroduck.svg)
 
@@ -93,8 +92,7 @@ Use [cad/openmicroduck-assembly-opt.stl](cad/openmicroduck-assembly-opt.stl) as 
 assembly reference and [cad/parts/](cad/parts/) for individual parts. See the
 [structural notes](docs/structure.md) before choosing battery and shell variants.
 
-The upstream README and detailed BOM disagree on some quantities and ratings.
-These differences are listed in [docs/bom.md](docs/bom.md#unresolved-upstream-differences);
+Version differences and remaining upstream discrepancies are listed in [docs/bom.md](docs/bom.md#unresolved-upstream-differences);
 verify them against the selected CAD and actual components before ordering.
 
 ## Licenses

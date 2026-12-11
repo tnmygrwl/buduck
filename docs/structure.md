@@ -2,6 +2,20 @@
 
 > Structural revision: **v0.1**
 
+## Selected Pi build and existing prints
+
+Keep this checkout's CAD and print project for the current build. Plates 1 and 4
+remain to print; the other plates are reported printed. Moving to a Pi Zero 2 W
+does not change the leg/body geometry. Check its mount, component height, and
+micro-USB/mini-HDMI cable clearance before closing the shell; a local mounting
+adjustment is possible even though Pi and Radxa share a 65 × 30 mm board footprint.
+
+Upstream now has a separate **V2** chassis with a fan-equipped head, rotated camera,
+different foot pads, revised fasteners, and 1 mm aluminum trunk/leg reinforcement.
+This fork deliberately retains the older geometry and screw counts to match the
+existing prints. Do not replace `cad/openmicroduck.3mf` with upstream's current file
+mid-build: its plate layout and parts have changed. See [upstream update notes](upstream-updates.md).
+
 The modified parts fit **HD-1910** servos; the upstream guide also lists
 **HL-2909** as mechanically compatible. Changes improve printability and rigidity.
 

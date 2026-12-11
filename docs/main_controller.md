@@ -1,38 +1,80 @@
 # Main controller selection
 
-This guide translates the upstream controller comparison. It distinguishes
+This guide records Buduck's Pi plan and retains the upstream controller comparison. It distinguishes
 vendor specifications, source-derived details, design plans, and unresolved
 items using the [architecture guide's evidence labels](architecture.md).
 It is not a newly measured compatibility matrix.
 
-## 1. Current choice and acceptance criteria
+## 1. Selected Buduck controller: Pi Zero 2 W
 
-**Radxa ZERO 3W is the documented starting point.** It has the smallest gap from
-the upstream device tree, overlays, HAT wiring, NPU scripts, and runtime.
-The detailed BOM uses 2 GB RAM, microSD, and fitted headers; upstream product
-notes also describe a 1 GB / 32 GB eMMC configuration.
+Use **one of the two owned Raspberry Pi Zero 2 Ws**; retain the other as a spare.
+The board has 512 MB RAM and a 65 × 30 mm footprint. Radxa remains an upstream
+reference, not the current purchasing target. The sections below preserve the
+reference-platform research rather than asserting it applies unchanged to Pi.
 
-| Priority | Candidate | Tradeoff |
-|---|---|---|
-| 1 | ZERO 3W, at least 1 GB; eMMC when appropriate | Closest to the reference stack |
-| 2 | Other RK3566 Zero boards or CM4-style modules such as Radxa CM3 | Similar NPU/camera stack; carrier and pins still need checking |
-| 3 | RK3568 development board | Useful bench platform before reducing size |
-| 4 | SpacemiT K1 | RISC-V port, power, and thermal work required |
-| 5 | Pi Zero 2 W / Pi CM4 | Familiar hardware; different memory and AI acceleration limits |
+### Hardware and image plan
 
-Fit and compute are separate requirements. Zero-size boards are about 65×30 mm;
-CM4-style modules about 55×40 mm. A custom carrier can replace the HAT, but matching
-connectors does not guarantee matching UART, I²C, I²S, or CSI pin assignments.
+- Keep the existing v0.1 / V1-era chassis. Test the Pi mount, component height and
+  cable clearance; micro-USB and mini-HDMI differ from Radxa's USB-C and micro-HDMI.
+  Only local mounting/clearance changes may be needed.
+- Start with a headless Pi-compatible OS (Raspberry Pi OS Lite is the initial
+  candidate). Select OS bitness together with compatible runtime dependencies;
+  do not assume Radxa packages, overlays or peripheral configuration transfer.
+  This repository does not yet supply a Pi image or installation automation.
+- Use the URT-2 through a micro-USB OTG adapter on the Pi's data port. During
+  bring-up, supply the Pi through its power port and power the servo rail separately.
+  Do not route servo power through the Pi.
+- Choose one body IMU: a 3.3 V-compatible LSM6DSV16X I²C/SPI breakout with a host
+  acquisition/fusion path, or the Feetech bus board with matching firmware support.
+  The [0.4.0 protocol notes](imu-to-servo.md) describe the latter, not every IMU.
+- Fit-check the URT-2 before considering internal mounting. Final integration may
+  need a smaller half-duplex interface. A matching 40-pin footprint alone does
+  not qualify the Radxa HAT: verify power, UART direction control and peripheral pins.
+- A protected 2S battery needs a suitable 5 V regulator for the Pi and a correctly
+  rated servo power path. See the [BOM](bom.md#battery-powered-integration).
 
-Acceptance checks:
+The upstream [JoyandAI runtime](https://github.com/JoyandAI/microduck) is a source
+candidate to inspect and reuse where compatible. This checkout contains models,
+simulation tooling and hardware notes, not an installed robot controller.
+Verify its selected version's Feetech support and Pi compatibility before deciding
+which drivers need changes. The inherited Pollen Dynamixel examples are not
+HD-1910 register/protocol instructions.
 
-1. Sustain ONNX Runtime inference at **50 Hz**, leaving CPU time for bus I/O and safety.
-2. Expose **3.3 V UART + I²C + I²S** concurrently.
-3. Provide working CSI, or explicitly adapt `mediad` for a USB camera.
+Changing the CPU alone does not require retraining the ONNX policies. Start with
+the six existing HD-1910 models and their matching settings; verify joint order,
+zeros, signs, gains, observation units and actual mechanics. Do not substitute V2
+models merely because they are newer.
 
-The upstream vision plan calls for onboard AI acceleration. **Locomotion itself
-uses CPU ONNX Runtime and does not require an NPU.** A different vision stack
-needs its own performance validation.
+### Pi build acceptance checks
+
+The goal is the **complete 50 Hz loop within 512 MB**, not just a fast inference
+benchmark. No Pi hardware measurements have been made yet.
+
+1. Boot headlessly and record OS/runtime versions, idle memory and free memory.
+2. Configure one unmounted servo over USB, verify position feedback, then validate
+   IDs/directions across the chain using the correct Feetech register map.
+3. Read the body IMU with verified identity, axes, units, orientation and sample
+   freshness. Direct I²C/SPI reads need not share a bus transaction with servos,
+   but their timing must be included in the loop budget.
+4. Load the matching **61-observation → 14-action** model on the Pi's CPU. Record
+   process/whole-system memory, inference time, bus time and total cycle time,
+   including tail latency and missed **20 ms** deadlines during sustained operation.
+   Check temperature, throttling and power stability. Avoid active swapping in
+   the control loop; SD capacity does not replace RAM.
+5. Verify stale-sensor, lost-bus and stop behavior before supported standing,
+   then attempt walking only after calibration and the timing checks pass.
+
+Keep camera, voice, detector and optional UI services out of the initial build.
+Use the laptop for development/training. Add features one at a time and remeasure;
+only add cooling or replace the computer if measurements justify it. CPU locomotion
+requires no NPU. The second Pi is not needed for a distributed balance loop.
+
+### Upstream reference requirements
+
+The documented Radxa ZERO 3W build uses 2 GB RAM, microSD and fitted headers.
+Its UART/I²C/I²S, CSI, device-tree overlays, HAT and optional RKNN stack are
+reference implementation choices. Audio and camera interfaces are not acceptance
+requirements for the first Pi locomotion milestone.
 
 ## 2. Reference Microduck target
 
@@ -159,7 +201,7 @@ features in its own **CPU worker**, unrelated to RKNN.
 Pi Zero 2 W appeared in earlier runtimes and related robots, including
 [Rhoban microban](https://github.com/Rhoban/microban). Its 512 MB RAM and slower
 CPU make simultaneous ORT and media work a separate validation task; RKNN is
-unavailable. It remains useful for servo communication experiments.
+unavailable. It is the selected Buduck learning target; see the full-loop acceptance checks above.
 
 H618 boards fit similar envelopes but lack the documented CSI/RKNN paths.
 Other RK3566 Zero boards, such as Geniatech XPI-3566-ZERO, need individual pin

@@ -153,6 +153,10 @@ stall 6 / 5.2 kg·cm; rated 1.5 / 1.2 kg·cm; stall current 1740 / 1470 mA.
 The documented reference bus is `/dev/ttyS2`, **1,000,000 bps**, Dynamixel
 Protocol 2.0, shared by 15 servos and IMU ID 200.
 A Feetech driver must use the appropriate vendor protocol and register map.
+For the selected Pi/URT-2 build, use the adapter's USB serial device rather than
+assuming the Radxa `/dev/ttyS2` path. The upstream `imu_to_servo` **0.4.0** board
+also uses Feetech frames, including reads at address 124; it does not speak
+Dynamixel Protocol 2.0. See the [firmware-specific IMU notes](imu-to-servo.md).
 
 | Group | IDs and joints |
 |---|---|

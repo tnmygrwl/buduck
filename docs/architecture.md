@@ -176,6 +176,13 @@ board, one half-duplex servo bus, and head-mounted camera/ToF peripherals.
 Early plans mention 3S / 12 V variants. **Those are not a direct supply option for
 the 4–8.4 V HD-1910.** Match the servo rail to the actual actuator.
 
+The diagram and interface table below describe the inherited Radxa/HAT plan.
+Buduck's selected **Pi Zero 2 W + USB URT-2** build and its unverified integration
+steps are documented in the [controller guide](main_controller.md). Camera/audio
+are optional for the first locomotion milestone. For an upstream bus IMU running
+0.4.0, use the [Feetech protocol notes](imu-to-servo.md), not the reference
+Dynamixel frame format.
+
 ![Planned hardware](diagrams/hw-openmicroduck.svg)
 
 | Module | Interface | Notes |
